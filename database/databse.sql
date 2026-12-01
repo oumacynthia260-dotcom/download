@@ -18,7 +18,7 @@ USE soap_verification_system;
 
 -- ===================================================================
 -- TABLE: roles
--- Stores user roles (admin, retailer, consumer)
+-- Stores user roles (admin, verifier, retailer, consumer)
 -- ===================================================================
 
 DROP TABLE IF EXISTS roles;
@@ -36,7 +36,8 @@ CREATE TABLE roles (
 INSERT INTO roles (name, display_name, description, level) VALUES
 ('admin', 'Administrator', 'System administrator with full access', 3),
 ('retailer', 'Retailer', 'Retailer who can verify and report products', 2),
-('consumer', 'Consumer', 'Regular consumer with basic verification access', 1);
+('consumer', 'Consumer', 'Regular consumer with basic verification access', 1),
+('verifier', 'Product Registration Administrator', 'Reviews retailer submissions and manages manufacturer codes', 2);
 
 -- ===================================================================
 -- TABLE: users
@@ -210,6 +211,7 @@ CREATE TABLE products (
     currency VARCHAR(3) DEFAULT 'KES',
     is_active BOOLEAN DEFAULT TRUE,
     is_featured BOOLEAN DEFAULT FALSE,
+    retailer_id BIGINT UNSIGNED NULL,
     verification_count INT UNSIGNED DEFAULT 0,
     views_count INT UNSIGNED DEFAULT 0,
     created_by BIGINT UNSIGNED NULL,
@@ -235,7 +237,60 @@ CREATE TABLE products (
     FOREIGN KEY (brand_id) REFERENCES brands(id) ON DELETE RESTRICT ON UPDATE CASCADE,
     FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL,
     FOREIGN KEY (subcategory_id) REFERENCES categories(id) ON DELETE SET NULL,
+    FOREIGN KEY (retailer_id) REFERENCES users(id) ON DELETE SET NULL,
     FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ===================================================================
+-- TABLE: manufacturer_codes
+-- Unused serials are claimed only when a verifier approves a submission.
+-- ===================================================================
+
+CREATE TABLE manufacturer_codes (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    serial_code VARCHAR(50) NOT NULL UNIQUE,
+    brand_id BIGINT UNSIGNED NOT NULL,
+    status ENUM('unused', 'claimed', 'revoked') NOT NULL DEFAULT 'unused',
+    created_by BIGINT UNSIGNED NOT NULL,
+    source_reference VARCHAR(255) NOT NULL,
+    claimed_product_id BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_manufacturer_codes_brand_status (brand_id, status),
+    FOREIGN KEY (brand_id) REFERENCES brands(id) ON DELETE RESTRICT,
+    FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT,
+    FOREIGN KEY (claimed_product_id) REFERENCES products(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ===================================================================
+-- TABLE: product_submissions
+-- Retailer product submissions awaiting verifier review.
+-- ===================================================================
+
+CREATE TABLE product_submissions (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    retailer_id BIGINT UNSIGNED NOT NULL,
+    brand_id BIGINT UNSIGNED NOT NULL,
+    name VARCHAR(200) NOT NULL,
+    serial_code VARCHAR(50) NOT NULL,
+    barcode VARCHAR(50) NOT NULL,
+    batch_number VARCHAR(50) NULL,
+    price DECIMAL(10, 2) NULL,
+    description TEXT NULL,
+    status ENUM('pending', 'requested_info', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    reviewer_id BIGINT UNSIGNED NULL,
+    matched_code_id BIGINT UNSIGNED NULL,
+    reviewer_notes TEXT NULL,
+    retailer_response TEXT NULL,
+    reviewed_at TIMESTAMP NULL DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_submissions_status_created (status, created_at),
+    INDEX idx_submissions_retailer (retailer_id, created_at),
+    FOREIGN KEY (retailer_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (brand_id) REFERENCES brands(id) ON DELETE RESTRICT,
+    FOREIGN KEY (reviewer_id) REFERENCES users(id) ON DELETE SET NULL,
+    FOREIGN KEY (matched_code_id) REFERENCES manufacturer_codes(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ===================================================================
@@ -890,7 +945,8 @@ CREATE TABLE contact_messages (
 INSERT INTO users (username, email, password, role_id, first_name, last_name, phone, is_active, is_verified, created_at) VALUES
 ('admin', 'admin@soapverify.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1, 'System', 'Administrator', '+254700000001', 1, 1, NOW()),
 ('retailer1', 'retailer@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 2, 'John', 'Retailer', '+254700000002', 1, 1, NOW()),
-('consumer1', 'consumer@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 3, 'Jane', 'Consumer', '+254700000003', 1, 1, NOW());
+('consumer1', 'consumer@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 3, 'Jane', 'Consumer', '+254700000003', 1, 1, NOW()),
+('verifier1', 'verifier@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 4, 'Pat', 'Verifier', '+254700000004', 1, 1, NOW());
 
 -- Insert sample brands
 INSERT INTO brands (name, slug, description, website, is_active, created_at) VALUES

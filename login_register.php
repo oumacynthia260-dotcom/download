@@ -19,6 +19,8 @@ require_once 'config/database.php';
 if (isset($_SESSION['user_id'])) {
     if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'admin') {
         header('Location: admin/dashboard.php');
+    } elseif (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'verifier') {
+        header('Location: verifier/dashboard.php');
     } else {
         header('Location: dashboard.php');
     }
@@ -279,6 +281,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
                 // Role-based redirect
                 if ($user['role_name'] === 'admin') {
                     header('Location: admin/dashboard.php');
+                } elseif ($user['role_name'] === 'verifier') {
+                    header('Location: verifier/dashboard.php');
                 } else {
                     header('Location: dashboard.php');
                 }

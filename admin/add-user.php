@@ -595,25 +595,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_user'])) {
                     <div class="col-12">
                         <label class="form-label">Role Information</label>
                         <div class="row">
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <div class="role-card" data-role="admin">
                                     <i class="fas fa-crown text-danger"></i>
                                     <div class="role-name">Administrator</div>
                                     <div class="role-desc">Full system access</div>
                                 </div>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <div class="role-card" data-role="retailer">
                                     <i class="fas fa-store text-warning"></i>
                                     <div class="role-name">Retailer</div>
                                     <div class="role-desc">Verify & report products</div>
                                 </div>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <div class="role-card selected" data-role="consumer">
                                     <i class="fas fa-user text-info"></i>
                                     <div class="role-name">Consumer</div>
                                     <div class="role-desc">Basic verification access</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="role-card" data-role="verifier">
+                                    <i class="fas fa-clipboard-check text-primary"></i>
+                                    <div class="role-name">Product Registration Administrator</div>
+                                    <div class="role-desc">Review and publish product submissions</div>
                                 </div>
                             </div>
                         </div>
@@ -706,6 +713,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_user'])) {
                 roleSelect.value = '2';
             } else if (role === 'consumer') {
                 roleSelect.value = '3';
+            } else if (role === 'verifier') {
+                roleSelect.value = '4';
             }
         });
     });
