@@ -2,10 +2,10 @@
 // config/database.php
 
 // Database configuration (InfinityFree)
-$db_host = 'sql206.infinityfree.com';   // MySQL Hostname
-$db_name = 'if0_41677783_soap_verification_system'; // Your database name
-$db_user = 'if0_41677783';              // MySQL Username
-$db_pass = 'XY5CuAekxu';                // MySQL Password
+$db_host = 'localhost';   // MySQL Hostname
+$db_name = 'soap_verification_system'; // Your database name
+$db_user = 'root';              // MySQL Username
+$db_pass = '';                // MySQL Password
 
 try {
     $pdo = new PDO(

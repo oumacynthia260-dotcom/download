@@ -25,6 +25,7 @@ $userId = $_SESSION['user_id'];
 $userName = $_SESSION['user_name'];
 $userEmail = $_SESSION['user_email'];
 $userRole = $_SESSION['user_role'];
+$userRoleLabel = $userRole === 'verifier' ? 'Product Registration Administrator' : ucfirst($userRole);
 
 // Fetch dashboard statistics
 $stats = [];
@@ -717,7 +718,7 @@ $pageTitle = "Dashboard - SoapVerify";
         <div class="profile-name-sidebar"><?php echo htmlspecialchars($userName); ?></div>
         <div class="profile-email-sidebar"><?php echo htmlspecialchars($userEmail); ?></div>
         <div class="profile-badge-sidebar">
-            <i class="fas fa-tag"></i> <?php echo ucfirst($userRole); ?>
+            <i class="fas fa-tag"></i> <?php echo htmlspecialchars($userRoleLabel); ?>
         </div>
         <div class="mt-2">
             <small style="opacity: 0.7;">
@@ -730,6 +731,14 @@ $pageTitle = "Dashboard - SoapVerify";
         <a href="dashboard.php" class="menu-item active">
             <i class="fas fa-tachometer-alt"></i> Dashboard
         </a>
+        <?php if ($userRole === 'retailer'): ?>
+            <a href="retailer/submit-product.php" class="menu-item">
+                <i class="fas fa-box-open"></i> Submit Product
+            </a>
+            <a href="retailer/my-submissions.php" class="menu-item">
+                <i class="fas fa-clipboard-list"></i> My Submissions
+            </a>
+        <?php endif; ?>
         <a href="verify.php" class="menu-item">
             <i class="fas fa-qrcode"></i> Verify Product
         </a>
@@ -830,7 +839,7 @@ $pageTitle = "Dashboard - SoapVerify";
             <div>
                 <strong><?php echo htmlspecialchars($userName); ?></strong>
                 <br>
-                <small class="text-muted"><?php echo ucfirst($userRole); ?></small>
+                <small class="text-muted"><?php echo htmlspecialchars($userRoleLabel); ?></small>
             </div>
         </div>
     </div>
