@@ -53,7 +53,7 @@ if (($userStats['authentic_count'] ?? 0) >= 20) $badges[] = ['name' => 'Quality 
 $achievementPercentage = min(100, round((($userStats['total_verifications'] ?? 0) / 100) * 100));
 
 // Process form submission
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_report'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $product_name = trim($_POST['product_name'] ?? '');
     $barcode_or_code = trim($_POST['barcode_or_code'] ?? '');
     $brand_name = trim($_POST['brand_name'] ?? '');
