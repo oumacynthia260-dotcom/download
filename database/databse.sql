@@ -513,7 +513,7 @@ INSERT INTO system_settings (setting_key, setting_value, setting_type, descripti
 ('app_name', 'Soap Verification System', 'string', 'Application name', 'general'),
 ('app_version', '1.0.0', 'string', 'Application version', 'general'),
 ('max_verifications_per_day', '50', 'integer', 'Maximum verifications per user per day', 'security'),
-('enable_public_verification', 'true', 'boolean', 'Allow verification without login', 'verification'),
+('enable_public_verification', 'false', 'boolean', 'Allow verification without login', 'verification'),
 ('alert_threshold', '10', 'integer', 'Number of reports before auto-alert', 'alerts'),
 ('maintenance_mode', 'false', 'boolean', 'System maintenance mode', 'system'),
 ('email_notifications', 'true', 'boolean', 'Enable email notifications', 'notifications'),
