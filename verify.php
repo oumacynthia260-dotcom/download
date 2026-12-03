@@ -59,6 +59,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['verify'])) {
     
     if (empty($verificationCode)) {
         $error = 'Please enter a barcode or product code';
+    } elseif (!in_array($verificationMethod, ['barcode', 'product_code'], true)) {
+        $error = 'Choose a valid verification method';
     } else {
         try {
             // Search for product
@@ -127,9 +129,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['scan_verify'])) {
             SELECT p.*, b.name as brand_name 
             FROM products p 
             LEFT JOIN brands b ON p.brand_id = b.id 
-            WHERE (p.barcode = :code OR p.product_code = :code) AND p.is_active = 1
+            WHERE (p.barcode = :barcode_code OR p.product_code = :product_code) AND p.is_active = 1
         ");
-        $stmt->execute(['code' => $verificationCode]);
+        $stmt->execute([
+            'barcode_code' => $verificationCode,
+            'product_code' => $verificationCode
+        ]);
         $product = $stmt->fetch();
         
         $isAuthentic = ($product !== false);
@@ -137,7 +142,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['scan_verify'])) {
         
         $insertStmt = $pdo->prepare("
             INSERT INTO verifications (user_id, product_id, verification_code, verification_method, is_authentic, created_at)
-            VALUES (:user_id, :product_id, :code, 'qr_scan', :authentic, NOW())
+            VALUES (:user_id, :product_id, :code, 'qr_code', :authentic, NOW())
         ");
         $insertStmt->execute([
             'user_id' => $userId,
