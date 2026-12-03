@@ -21,10 +21,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_product'])) {
     $barcode = trim($_POST['barcode']);
     $name = trim($_POST['name']);
     $brand_id = (int)$_POST['brand_id'];
-    $category_id = (int)$_POST['category_id'];
+    $category_id = !empty($_POST['category_id']) ? (int)$_POST['category_id'] : null;
     $batch_number = trim($_POST['batch_number']);
-    $manufacture_date = $_POST['manufacture_date'];
-    $expiry_date = $_POST['expiry_date'];
+    $manufacture_date = trim($_POST['manufacture_date'] ?? '') ?: null;
+    $expiry_date = trim($_POST['expiry_date'] ?? '') ?: null;
     $description = trim($_POST['description']);
     $ingredients = trim($_POST['ingredients']);
     $weight = floatval($_POST['weight']);
@@ -38,23 +38,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_product'])) {
         $error = 'Product code, barcode, and name are required';
     } else {
         try {
-            // Check if product code exists
             $stmt = $pdo->prepare("SELECT id FROM products WHERE product_code = ?");
             $stmt->execute([$product_code]);
             if ($stmt->fetch()) {
                 $error = 'Product code already exists';
-            }
-            // Check if barcode exists
-            elseif ($stmt = $pdo->prepare("SELECT id FROM products WHERE barcode = ?")) {
+            } else {
+                $stmt = $pdo->prepare("SELECT id FROM products WHERE barcode = ?");
                 $stmt->execute([$barcode]);
                 if ($stmt->fetch()) {
                     $error = 'Barcode already exists';
+                } else {
+                    $slugBase = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $name), '-'));
+                    $slug = substr($slugBase ?: 'product', 0, 205) . '-' . substr(hash('sha256', $product_code), 0, 12);
+                    $stmt = $pdo->prepare("INSERT INTO products (product_code, barcode, name, slug, brand_id, category_id, batch_number, manufacture_date, expiry_date, description, ingredients, weight, price, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+                    $stmt->execute([$product_code, $barcode, $name, $slug, $brand_id, $category_id, $batch_number, $manufacture_date, $expiry_date, $description, $ingredients, $weight, $price, $is_active]);
+                    $success = 'Product added successfully!';
                 }
-            } else {
-                $slug = strtolower(trim(str_replace(' ', '-', $name)));
-                $stmt = $pdo->prepare("INSERT INTO products (product_code, barcode, name, slug, brand_id, category_id, batch_number, manufacture_date, expiry_date, description, ingredients, weight, price, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW())");
-                $stmt->execute([$product_code, $barcode, $name, $slug, $brand_id, $category_id, $batch_number, $manufacture_date, $expiry_date, $description, $ingredients, $weight, $price, $is_active]);
-                $success = 'Product added successfully!';
             }
         } catch (PDOException $e) {
             $error = 'Database error: ' . $e->getMessage();
@@ -75,10 +74,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_product'])) {
     $barcode = trim($_POST['barcode']);
     $name = trim($_POST['name']);
     $brand_id = (int)$_POST['brand_id'];
-    $category_id = (int)$_POST['category_id'];
+    $category_id = !empty($_POST['category_id']) ? (int)$_POST['category_id'] : null;
     $batch_number = trim($_POST['batch_number']);
-    $manufacture_date = $_POST['manufacture_date'];
-    $expiry_date = $_POST['expiry_date'];
+    $manufacture_date = trim($_POST['manufacture_date'] ?? '') ?: null;
+    $expiry_date = trim($_POST['expiry_date'] ?? '') ?: null;
     $description = trim($_POST['description']);
     $ingredients = trim($_POST['ingredients']);
     $weight = floatval($_POST['weight']);
@@ -92,23 +91,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_product'])) {
         $error = 'Product code, barcode, and name are required';
     } else {
         try {
-            // Check if product code exists for other products
             $stmt = $pdo->prepare("SELECT id FROM products WHERE product_code = ? AND id != ?");
             $stmt->execute([$product_code, $product_id]);
             if ($stmt->fetch()) {
                 $error = 'Product code already exists';
-            }
-            // Check if barcode exists for other products
-            elseif ($stmt = $pdo->prepare("SELECT id FROM products WHERE barcode = ? AND id != ?")) {
+            } else {
+                $stmt = $pdo->prepare("SELECT id FROM products WHERE barcode = ? AND id != ?");
                 $stmt->execute([$barcode, $product_id]);
                 if ($stmt->fetch()) {
                     $error = 'Barcode already exists';
+                } else {
+                    $slugBase = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $name), '-'));
+                    $slug = substr($slugBase ?: 'product', 0, 205) . '-' . substr(hash('sha256', $product_code), 0, 12);
+                    $stmt = $pdo->prepare("UPDATE products SET product_code = ?, barcode = ?, name = ?, slug = ?, brand_id = ?, category_id = ?, batch_number = ?, manufacture_date = ?, expiry_date = ?, description = ?, ingredients = ?, weight = ?, price = ?, is_active = ?, updated_at = NOW() WHERE id = ?");
+                    $stmt->execute([$product_code, $barcode, $name, $slug, $brand_id, $category_id, $batch_number, $manufacture_date, $expiry_date, $description, $ingredients, $weight, $price, $is_active, $product_id]);
+                    $success = 'Product updated successfully!';
                 }
-            } else {
-                $slug = strtolower(trim(str_replace(' ', '-', $name)));
-                $stmt = $pdo->prepare("UPDATE products SET product_code = ?, barcode = ?, name = ?, slug = ?, brand_id = ?, category_id = ?, batch_number = ?, manufacture_date = ?, expiry_date = ?, description = ?, ingredients = ?, weight = ?, price = ?, is_active = ?, updated_at = NOW() WHERE id = ?");
-                $stmt->execute([$product_code, $barcode, $name, $slug, $brand_id, $category_id, $batch_number, $manufacture_date, $expiry_date, $description, $ingredients, $weight, $price, $is_active, $product_id]);
-                $success = 'Product updated successfully!';
             }
         } catch (PDOException $e) {
             $error = 'Database error: ' . $e->getMessage();

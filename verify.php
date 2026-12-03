@@ -59,6 +59,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['verify'])) {
     
     if (empty($verificationCode)) {
         $error = 'Please enter a barcode or product code';
+    } elseif (!in_array($verificationMethod, ['barcode', 'product_code'], true)) {
+        $error = 'Choose a valid verification method';
     } else {
         try {
             // Search for product
